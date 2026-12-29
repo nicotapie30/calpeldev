@@ -4,7 +4,7 @@
  */
 export const site = {
   name: 'CalPel.dev',
-  url: 'https://calpel.dev',
+  url: 'https://calpeldev.netlify.app',
   author: 'Nicolás Tapié',
   email: 'hola@calpel.dev',
   description:
