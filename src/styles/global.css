@@ -21,8 +21,8 @@
 
   /* Texto */
   --text-primary:  #F0F0FF;
-  --text-secondary:#7A7A9A;
-  --text-faint:    #3A3A5C;
+  --text-secondary:#A3A3C2;
+  --text-faint:    #8C8CAE;
 
   /* Semánticos de UI */
   --success:       #10b981;
@@ -196,11 +196,11 @@ html:has(dialog[open]) {
 }
 [data-faq-trigger][aria-expanded='true'] [data-faq-icon] {
   transform: rotate(45deg);
-  color: var(--accent);
+  color: var(--accent-light);
   border-color: var(--accent);
 }
 [data-faq-trigger][aria-expanded='true'] [data-faq-question] {
-  color: var(--accent);
+  color: var(--accent-light);
 }
 
 /* Pulse del punto de disponibilidad */

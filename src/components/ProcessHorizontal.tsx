@@ -93,7 +93,7 @@ export default function ProcessHorizontal({ steps }: Props) {
           {steps.map((step) => (
             <li key={step.number} className="flex flex-col gap-3">
               <div className="flex items-center gap-3">
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.15em] text-accent">
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.15em] text-accent-light">
                   {step.number}
                 </span>
                 <span className="h-px w-8 bg-accent/40" />
@@ -134,7 +134,7 @@ export default function ProcessHorizontal({ steps }: Props) {
               <div className="relative z-10 max-w-2xl px-[10vw] xl:px-32">
                 {/* Step counter */}
                 <div className="mb-8 flex items-center gap-3">
-                  <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.15em] text-accent">
+                  <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.15em] text-accent-light">
                     {step.number}
                   </span>
                   <span className="h-px w-8 bg-accent/40" />

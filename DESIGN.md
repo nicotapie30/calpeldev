@@ -11,8 +11,8 @@ colors:
   accent-light: "#9D7FF5"
   accent-hover: "#6B42D8"
   text-primary: "#F0F0FF"
-  text-secondary: "#7A7A9A"
-  text-faint: "#3A3A5C"
+  text-secondary: "#A3A3C2"
+  text-faint: "#8C8CAE"
   success: "#10b981"
 typography:
   display:
@@ -83,7 +83,7 @@ Paleta restringida: neutros tintados a índigo + un único acento violeta que ca
 
 ### Primary
 - **Electric Violet** (`#7C52E8`): el acento único del sistema — CTAs primarios, badges ("Más popular", "Destacado"), bordes activos, glow de hover. Es el color del diamante del logo.
-- **Violet Light** (`#9D7FF5`): variante clara del acento para texto sobre fondo oscuro que necesita destacar sin ser un botón (links, highlights en copy).
+- **Violet Light** (`#9D7FF5`): variante clara del acento para texto sobre fondo oscuro que necesita destacar sin ser un botón (links, eyebrows, highlights en copy). El `#7C52E8` no llega a 4.5:1 sobre estos fondos: en texto chico va siempre este.
 
 ### Neutral
 - **Void Indigo** (`#080818`): fondo primario de toda la página — el "negro" del sistema, tintado a índigo, nunca `#000` puro.
@@ -91,8 +91,8 @@ Paleta restringida: neutros tintados a índigo + un único acento violeta que ca
 - **Card Surface** (`#13132e`): fondo de cards y paneles elevados sobre el fondo primario.
 - **Hairline Border** (`rgba(255,255,255,0.07)`): bordes por defecto — casi invisibles, solo definen el borde de la forma.
 - **Ghost Text** (`#F0F0FF`): texto primario — blanco tintado, nunca `#fff` puro.
-- **Muted Text** (`#7A7A9A`): texto secundario, descripciones, subtítulos.
-- **Faint Text** (`#3A3A5C`): texto terciario — placeholders, números de fondo decorativos, metadata de menor jerarquía.
+- **Muted Text** (`#A3A3C2`): texto secundario, descripciones, subtítulos.
+- **Faint Text** (`#8C8CAE`): texto terciario — placeholders, números de fondo decorativos, metadata de menor jerarquía.
 
 ### Named Rules
 **The Single Accent Rule.** El violeta (`#7C52E8`) es el único color con carga emocional en todo el sistema. Aparece en botones primarios, badges, bordes activos y glows — nunca como color de fondo masivo. Si una sección necesita más de un acento, el sistema está roto.
