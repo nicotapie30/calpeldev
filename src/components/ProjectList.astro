@@ -1,0 +1,137 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { ArrowUpRight } from '@lucide/astro';
+import { listedProjects } from '../data/projects';
+
+// Vista previa de desktop: el script la pide recién con el primer hover.
+const rows = await Promise.all(
+  listedProjects.map(async (p) => ({
+    ...p,
+    preview: (await getImage({ src: p.image, width: 960, height: 540, fit: 'cover', position: 'top', format: 'webp', quality: 88 })).src,
+  })),
+);
+---
+
+<h3 class="text-2xl font-semibold tracking-tight text-text-primary">Más trabajos</h3>
+<ul class="list" data-project-list>
+  {
+    rows.map((p) => (
+      <li data-preview={p.preview}>
+        <a href={p.link} target="_blank" rel="noopener noreferrer">
+          <span class="thumb">
+            <Image src={p.image} alt="" widths={[112, 224, 336]} sizes="112px" loading="lazy" />
+          </span>
+          <span class="name">{p.name}</span>
+          <span class="type">{p.type}</span>
+          <ArrowUpRight class="icon" aria-hidden="true" />
+          <span class="sr-only">(se abre en una pestaña nueva)</span>
+        </a>
+      </li>
+    ))
+  }
+  <li>
+    <a href="#contacto">
+      <span class="thumb free" aria-hidden="true">+</span>
+      <span class="name">El próximo puede ser tuyo</span>
+      <span class="type">Hay un lugar libre. ¿Lo charlamos?</span>
+    </a>
+  </li>
+</ul>
+
+<style>
+  .list { margin-top: 16px; }
+  li { border-top: 1px solid var(--border); }
+  li:last-child { border-bottom: 1px solid var(--border); }
+  a {
+    position: relative;
+    display: grid;
+    grid-template-columns: 112px 1fr;
+    gap: 2px 16px;
+    align-items: center;
+    padding-block: 12px;
+  }
+  .thumb {
+    grid-row: span 2;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 6px;
+  }
+  .thumb :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+  .free {
+    display: grid;
+    place-items: center;
+    border: 1px dashed var(--border-accent);
+    color: var(--accent-light);
+    font-size: 22px;
+  }
+  .name {
+    align-self: end;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .type {
+    align-self: start;
+    font-size: 15px;
+    line-height: 1.4;
+    /* --text-secondary no llega a AA en este tamaño. */
+    color: #a3a3c2;
+  }
+  a :global(.icon) { display: none; }
+
+  @media (min-width: 1024px) and (pointer: fine) {
+    .list { width: 58%; }
+    li { transition: opacity 0.3s; }
+    .list:has(li[data-active]) li:not([data-active]) { opacity: 0.4; }
+    a {
+      grid-template-columns: 1fr auto 20px;
+      gap: 24px;
+      min-height: 72px;
+    }
+    .thumb { display: none; }
+    .name, .type { align-self: center; }
+    a :global(.icon) {
+      display: block;
+      width: 20px;
+      height: 20px;
+      color: var(--accent-light);
+    }
+  }
+</style>
+
+<style is:global>
+  .project-preview {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 10;
+    width: 360px;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 12px;
+    box-shadow: 0 0 60px rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    scale: 0.94;
+    pointer-events: none;
+    transition: opacity 0.3s, scale 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .project-preview[data-on] { opacity: 1; scale: 1; }
+  .project-preview img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .project-preview img[data-on] { opacity: 1; }
+  @media (min-width: 1280px) {
+    .project-preview { width: 480px; }
+  }
+</style>

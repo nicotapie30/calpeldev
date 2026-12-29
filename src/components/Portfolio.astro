@@ -1,27 +1,12 @@
 ---
-import { getImage } from 'astro:assets';
 import SectionHeading from './SectionHeading.astro';
-import ProjectCard from './ProjectCard.astro';
-import PortfolioParallax from './PortfolioParallax';
-import { projects } from '../data/projects';
-
-const featured = projects.filter((p) => p.featured && !p.reserved);
-const normal   = projects.filter((p) => !p.featured && !p.reserved);
-const reserved = projects.find((p) => p.reserved);
-
-// PortfolioParallax es un island client:only — no puede usar <Image>, así que
-// optimizamos acá (resize + webp) y le pasamos strings de src ya procesados.
-const parallaxProjects = await Promise.all(
-  projects
-    .filter((p) => !p.reserved)
-    .map(async (p) => ({
-      ...p,
-      image: p.image ? (await getImage({ src: p.image, width: 960, height: 480, format: 'webp' })).src : null,
-    })),
-);
+import ProjectShowcase from './ProjectShowcase.astro';
+import ProjectList from './ProjectList.astro';
+import ProjectDetail from './ProjectDetail.astro';
+import { featuredProjects } from '../data/projects';
 ---
 
-<section id="portfolio" class="scroll-mt-24 relative bg-bg-secondary/30 py-24 lg:pt-40 lg:pb-0">
+<section id="portfolio" class="scroll-mt-24 relative bg-bg-secondary/30 py-24 lg:pt-40">
 
   <!-- Panel izquierdo con corte diagonal (espejo del Hero: leans right) -->
   <!-- clip-path: de (21%, top) a (35%, bottom) -->
@@ -51,93 +36,21 @@ const parallaxProjects = await Promise.all(
     <SectionHeading
       eyebrow="Trabajos"
       title="Lo que construí."
-      subtitle="Un sitio en producción para un cliente, demos por rubro y proyectos propios. Cada tarjeta dice cuál es cuál."
+      subtitle="Sitios para clientes, demos por rubro y proyectos propios. Cada uno dice cuál es cuál."
     />
   </div>
 
-  <!-- Mobile / tablet: bento grid original -->
-  <div class="container-site mt-12 lg:hidden relative z-[1]">
-    <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-
-      {featured.map((p) => (
-        <div class="md:col-span-2 card-reveal" data-dir="left" data-delay="0">
-          <ProjectCard project={p} featured />
-        </div>
-      ))}
-
-      {normal.slice(0, 1).map((p) => (
-        <div class="card-reveal h-full" data-dir="right" data-delay="100">
-          <ProjectCard project={p} stretch />
-        </div>
-      ))}
-
-      {normal.slice(1, 2).map((p) => (
-        <div class="card-reveal h-full" data-dir="bottom-left" data-delay="0">
-          <ProjectCard project={p} stretch />
-        </div>
-      ))}
-
-      {normal.slice(2, 3).map((p) => (
-        <div class="card-reveal h-full" data-dir="bottom" data-delay="100">
-          <ProjectCard project={p} stretch />
-        </div>
-      ))}
-
-      {normal.slice(3).map((p) => (
-        <div class="card-reveal h-full" data-dir="bottom-right" data-delay="200">
-          <ProjectCard project={p} stretch />
-        </div>
-      ))}
-
-      {reserved && (
-        <div class="md:col-span-2 lg:col-span-3 card-reveal" data-dir="bottom" data-delay="0">
-          <ProjectCard project={reserved} />
-        </div>
-      )}
-
-    </div>
+  <div class="relative z-[1] mt-12 lg:mt-16">
+    <ProjectShowcase />
   </div>
 
-  <!-- Desktop: parallax scroll -->
-  <div class="hidden lg:block mt-16" style="overflow-x: clip">
-    <PortfolioParallax projects={parallaxProjects} client:only="react" />
+  <div class="container-site relative z-[1] mt-16 lg:mt-24">
+    <ProjectList />
   </div>
 </section>
 
-<style>
-  .card-reveal {
-    opacity: 0;
-    transition:
-      opacity  0.65s cubic-bezier(0.23, 1, 0.32, 1),
-      transform 0.65s cubic-bezier(0.23, 1, 0.32, 1);
-  }
-  .card-reveal[data-dir="left"]         { transform: translateX(-48px); }
-  .card-reveal[data-dir="right"]        { transform: translateX(48px); }
-  .card-reveal[data-dir="bottom"]       { transform: translateY(48px); }
-  .card-reveal[data-dir="bottom-left"]  { transform: translate(-32px, 40px); }
-  .card-reveal[data-dir="bottom-right"] { transform: translate(32px, 40px); }
-
-  .card-reveal.in-view {
-    opacity: 1;
-    transform: translate(0, 0);
-  }
-</style>
+{featuredProjects.map((project) => <ProjectDetail project={project} />)}
 
 <script>
-  const cards = Array.from(document.querySelectorAll<HTMLElement>('.card-reveal'));
-
-  const obs = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        const el = entry.target as HTMLElement;
-        const delay = parseInt(el.dataset.delay ?? '0', 10);
-        setTimeout(() => el.classList.add('in-view'), delay);
-        obs.unobserve(el);
-      });
-    },
-    { threshold: 0.12 },
-  );
-
-  cards.forEach((c) => obs.observe(c));
+  import '../scripts/portfolio';
 </script>

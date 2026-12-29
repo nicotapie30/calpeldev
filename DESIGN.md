@@ -74,7 +74,7 @@ El sistema rechaza explícitamente las plantillas de freelancer genéricas (Word
 - Fondo near-black tintado a índigo, nunca `#000` puro.
 - Un solo acento violeta (`#7C52E8`), usado con moderación deliberada.
 - Cortes diagonales y slash-lines como firma visual recurrente, no decoración aislada.
-- Motion generoso pero funcional: reveal-on-scroll direccional, parallax horizontal en portfolio, nunca gratuito.
+- Motion generoso pero funcional: reveal-on-scroll direccional, vidriera de proyectos en portfolio, nunca gratuito.
 - Mono (JetBrains Mono) reservado para labels/eyebrows/metadata — nunca para texto de lectura.
 
 ## 2. Colors

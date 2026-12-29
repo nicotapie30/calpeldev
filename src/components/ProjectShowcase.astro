@@ -1,0 +1,401 @@
+---
+import { Image } from 'astro:assets';
+import { Pause, Play } from '@lucide/astro';
+import { featuredProjects } from '../data/projects';
+
+// Ancho aproximado del nombre en em: el CSS lo usa para que siempre entre en una línea.
+const widthInEm = (name: string) =>
+  [...name].reduce((sum, char) => sum + (/[A-ZÁÉÍÓÚÑ]/.test(char) ? 0.68 : 0.52), 0).toFixed(2);
+
+// Los mismos anchos fijos de --phone. Hay un archivo de cada medida exacta (y de sus
+// múltiplos): si el navegador reescala la captura, los textos se ven borrosos.
+const phoneWidths = [180, 210, 240, 280, 300, 360, 420, 480, 600];
+const phoneSizes =
+  '(min-width: 1800px) and (min-height: 1000px) 300px, (min-width: 1200px) and (min-height: 840px) 240px, (min-width: 1200px) 210px, (min-width: 861px) 180px, (min-width: 600px) 210px, 140px';
+---
+
+<div class="stage" data-showcase role="group" aria-label="Proyectos principales">
+  {
+    featuredProjects.map((p) => (
+      <article class="slide" data-slide={p.slug} style={`--color: ${p.color}; --name-em: ${widthInEm(p.name)}`}>
+        <a class="shot" href={p.link} data-open={p.slug} tabindex="-1" aria-hidden="true" draggable="false">
+          <Image
+            src={p.detail.hero.src}
+            alt=""
+            widths={[720, 1080, 1440, 2160]}
+            sizes="(min-width: 861px) min(66vw, 112svh), 100vw"
+            quality={86}
+            loading="lazy"
+            draggable="false"
+          />
+          {p.video && <video data-src={p.video} muted loop playsinline preload="none" tabindex="-1" />}
+        </a>
+        <span class="phone" aria-hidden="true">
+          <Image
+            src={p.detail.phones[0].src}
+            alt=""
+            widths={phoneWidths}
+            sizes={phoneSizes}
+            quality={92}
+            loading="lazy"
+            draggable="false"
+          />
+        </span>
+        <div class="foot">
+          <div class="wide">
+            <h3 class="name"><span>{p.name}</span></h3>
+            <div class="info">
+              <div>
+                <p class="summary">{p.summary}</p>
+                <p class="meta">{p.type}</p>
+                <p class="meta">{p.stack.join(' · ')}</p>
+              </div>
+              <a class="cta" href={p.link} data-open={p.slug}>
+                Ver el proyecto<span class="sr-only"> {p.name}</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </article>
+    ))
+  }
+
+  <button class="arrow prev" type="button" data-step="-1" aria-label="Proyecto anterior" hidden>
+    <svg viewBox="0 0 48 18" aria-hidden="true"><path d="M47 9H1.5M9 1.5 1.5 9 9 16.5" /></svg>
+  </button>
+  <button class="arrow next" type="button" data-step="1" aria-label="Proyecto siguiente" hidden>
+    <svg viewBox="0 0 48 18" aria-hidden="true"><path d="M1 9h45.5M39 1.5 46.5 9 39 16.5" /></svg>
+  </button>
+  <button class="round pause" type="button" data-pause aria-label="Pausar el video" hidden>
+    <Pause class="when-playing" aria-hidden="true" /><Play class="when-paused" aria-hidden="true" />
+  </button>
+  <div class="tabs" data-tabs hidden>
+    <div class="wide">
+      {featuredProjects.map((p) => <button type="button" data-go={p.slug} aria-pressed="false">{p.name}</button>)}
+    </div>
+  </div>
+  <p class="sr-only" aria-live="polite" data-status></p>
+</div>
+
+<style>
+  .stage {
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --shot: min(66vw, 112svh);
+    --phone: 180px;
+    /* Cuánto sobresale el celular del borde derecho de la captura. */
+    --out: calc(var(--phone) * 0.52);
+    --tabs: 72px;
+    /* Entra entera debajo del navbar fijo (mismo valor que scroll-padding-top). */
+    --height: max(620px, 100svh - 88px);
+    position: relative;
+    overflow: hidden;
+    color: var(--text-primary);
+  }
+  @media (min-width: 1200px) {
+    .stage { --phone: 210px; }
+  }
+  @media (min-width: 1200px) and (min-height: 840px) {
+    .stage { --phone: 240px; }
+  }
+  @media (min-width: 1800px) and (min-height: 1000px) {
+    .stage { --phone: 300px; }
+  }
+
+  @media (min-width: 600px) and (max-width: 860px) {
+    .stage.stage { --phone: 210px; }
+  }
+
+  .wide {
+    width: min(1240px, 100% - 40px);
+    margin-inline: auto;
+  }
+
+  /* Sin JavaScript: los cuatro apilados. Con JavaScript, uno encima del otro. */
+  .slide {
+    position: relative;
+    height: var(--height);
+  }
+  /* El color es una luz detrás del proyecto: se funde con el fondo en los cuatro bordes. */
+  .slide::before,
+  .stage[data-ready]::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: color-mix(in oklab, var(--color) 82%, var(--bg-primary));
+    mask-image:
+      linear-gradient(transparent, rgba(0, 0, 0, 0.5) 14%, #000 34%, #000 52%, rgba(0, 0, 0, 0.45) 78%, transparent),
+      linear-gradient(to right, transparent, #000 26%, #000 74%, transparent);
+    mask-composite: intersect;
+    pointer-events: none;
+    transition: background-color 0.9s var(--ease);
+  }
+  .stage[data-ready] .slide::before { content: none; }
+  .stage[data-ready] {
+    height: var(--height);
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+  }
+  .stage[data-ready] .slide {
+    position: absolute;
+    inset: 0;
+    visibility: hidden;
+    transition: visibility 0s 0.6s;
+  }
+  .stage[data-ready] .slide[data-active] {
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  .shot {
+    position: absolute;
+    left: calc(50% - var(--out) / 2);
+    top: 7%;
+    width: var(--shot);
+    aspect-ratio: 16 / 10;
+    translate: -50% 0;
+    overflow: hidden;
+    border-radius: 12px;
+    /* Se apaga hacia abajo para que el nombre se lea encima. */
+    mask-image: linear-gradient(#000 50%, transparent 98%);
+  }
+  .shot :global(img),
+  .shot video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+  .shot video {
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .shot video[data-playing] { opacity: 1; }
+
+  .phone {
+    position: absolute;
+    z-index: 1;
+    /* Píxeles enteros: a media posición el navegador difumina los textos. */
+    top: round(11%, 1px);
+    left: round(calc(50% + var(--shot) / 2 + var(--out) / 2 - var(--phone) - 12px), 1px);
+    box-sizing: content-box;
+    width: var(--phone);
+    aspect-ratio: 18 / 37;
+    overflow: hidden;
+    border: 6px solid #15151c;
+    border-radius: 30px;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 0 60px rgba(0, 0, 0, 0.5);
+    pointer-events: none;
+  }
+  .phone :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .foot {
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 2;
+    padding-bottom: 28px;
+    pointer-events: none;
+  }
+  .stage[data-ready] .foot { padding-bottom: var(--tabs); }
+  .foot a { pointer-events: auto; }
+  .foot .wide { container-type: inline-size; }
+  .name {
+    overflow: hidden;
+    padding-bottom: 0.1em;
+    font-size: min(15rem, 19svh, 14.5vw, 100cqi / var(--name-em));
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.055em;
+    white-space: nowrap;
+  }
+  .name span { display: block; }
+  .info {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 32px;
+    margin-top: 8px;
+  }
+  .summary {
+    max-width: 52ch;
+    margin-bottom: 4px;
+    line-height: 1.5;
+  }
+  .meta {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.7;
+    color: rgba(240, 240, 255, 0.8);
+  }
+  .cta {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    min-height: 48px;
+    padding-inline: 24px;
+    border-radius: 9999px;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+    transition: background-color 0.2s, transform 0.15s;
+  }
+  .cta:active { transform: scale(0.97); }
+
+  .round {
+    position: absolute;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 9999px;
+    background: rgba(8, 8, 24, 0.55);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.15s;
+  }
+  .round[hidden], .arrow[hidden], .tabs[hidden] { display: none; }
+  .round:active { transform: scale(0.94); }
+  .round:focus-visible, .arrow:focus-visible, .cta:focus-visible, .tabs button:focus-visible {
+    box-shadow: 0 0 0 2px #080818, 0 0 0 4px #fff;
+  }
+  .round:focus-visible, .cta:focus-visible { border-radius: 9999px; }
+  .round :global(svg) { width: 22px; height: 22px; }
+  /* Línea fina sin fondo: acompaña la captura y no compite con el botón. */
+  .arrow {
+    position: absolute;
+    top: calc(38% - 28px);
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    color: rgba(240, 240, 255, 0.75);
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+  .arrow svg {
+    width: 48px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.25s var(--ease);
+  }
+  .next:active svg { transform: translateX(8px); }
+  .prev:active svg { transform: translateX(-8px); }
+  .prev { left: calc(50% - var(--shot) / 2 - var(--out) / 2 - 80px); }
+  .next { left: calc(50% + var(--shot) / 2 + var(--out) / 2 + 24px); }
+  .pause {
+    top: calc(7% + 12px);
+    left: calc(50% - var(--shot) / 2 - var(--out) / 2 + 12px);
+    width: 44px;
+    height: 44px;
+  }
+  .pause :global(svg) { width: 18px; height: 18px; }
+  .pause:not([data-paused]) :global(.when-paused),
+  .pause[data-paused] :global(.when-playing) { display: none; }
+
+  .tabs {
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 3;
+    height: var(--tabs);
+    pointer-events: none;
+  }
+  .tabs .wide {
+    display: flex;
+    gap: 4px 20px;
+  }
+  .tabs button {
+    min-height: 44px;
+    border-bottom: 2px solid transparent;
+    color: rgba(240, 240, 255, 0.8);
+    white-space: nowrap;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: color 0.2s;
+  }
+  .tabs button[aria-pressed='true'] {
+    border-color: currentColor;
+    color: var(--text-primary);
+  }
+
+  @media (hover: hover) {
+    .cta:hover { background: var(--accent-hover); }
+    .round:hover { background: var(--accent); }
+    .arrow:hover { color: #fff; }
+    .next:hover svg { transform: translateX(6px); }
+    .prev:hover svg { transform: translateX(-6px); }
+    .tabs button:hover { color: var(--text-primary); }
+  }
+
+  /* El celular viaja más que la captura: esa diferencia da la profundidad. */
+  @media (prefers-reduced-motion: no-preference) {
+    .stage[data-ready] .shot,
+    .stage[data-ready] .phone {
+      opacity: 0;
+      transform: translateX(calc(var(--side, 1) * 60px)) scale(0.97);
+      transition: opacity 0.5s, transform 0.9s var(--ease);
+    }
+    .stage[data-ready] .phone {
+      transform: translate(calc(var(--side, 1) * 130px), 24px);
+      transition-duration: 0.5s, 1.1s;
+    }
+    /* La que entra se ubica de su lado sin animarse, y recién después se activa. */
+    .stage[data-ready] .slide[data-snap] :is(.shot, .phone) { transition: none; }
+    .stage[data-ready] .slide[data-active] :is(.shot, .phone) {
+      opacity: 1;
+      transform: none;
+    }
+    .stage[data-ready] .slide:not([data-active]) .foot { opacity: 0; }
+    .stage[data-moved] .slide[data-active] .name span { animation: name-up 0.9s var(--ease); }
+    .stage[data-moved] .slide[data-active] .info { animation: info-in 0.6s 0.1s both; }
+  }
+  @keyframes name-up {
+    from { transform: translateY(105%); }
+  }
+  @keyframes info-in {
+    from { opacity: 0; }
+  }
+
+  /* Lugar para el botón flotante de WhatsApp. */
+  @media (min-width: 861px) and (max-width: 1400px) {
+    .info { padding-right: 64px; }
+  }
+  @media (max-width: 860px) {
+    .stage {
+      --phone: 140px;
+      --shot: calc(100vw - 40px);
+      --height: max(760px, 100svh - 88px);
+    }
+    .shot { left: 50%; }
+    .phone {
+      top: round(18%, 1px);
+      left: auto;
+      right: 12px;
+      border-width: 5px;
+      border-radius: 22px;
+    }
+    .arrow {
+      top: min(7% + 62vw + 24px, 100% - 380px);
+      height: 48px;
+    }
+    .prev { left: 20px; }
+    .next { left: 92px; }
+    .name { font-size: min(7rem, 19vw, 100cqi / var(--name-em)); }
+    .info {
+      flex-direction: column;
+      align-items: start;
+      gap: 14px;
+    }
+    .tabs .wide { gap: 12px; }
+    .tabs button { font-size: 15px; }
+  }
+</style>
